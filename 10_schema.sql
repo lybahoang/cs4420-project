@@ -1,6 +1,7 @@
-create database interfaculty_competition_registration;
-use interfaculty_competition_registration;
--- DLL
+-- create database interfaculty_competition_registration;
+-- use interfaculty_competition_registration;
+
+-- DDL
 create table organizer (
 	organizer_id	varchar(10),
     name			varchar(100) not null,
@@ -57,4 +58,70 @@ create table registers (
 );
 
 
+/*
+    Triggers on: The number of registration records (status: registered) for
+    an event must not exceed the event’s registration capacity.
+*/
 
+DELIMITER //
+
+CREATE TRIGGER after_salary_update
+AFTER UPDATE ON employees
+FOR EACH ROW
+BEGIN
+    IF OLD.salary <> NEW.salary THEN
+        INSERT INTO salary_logs (emp_id, old_salary, new_salary, changed_at)
+        VALUES (OLD.id, OLD.salary, NEW.salary, NOW());
+    END IF;
+END //
+
+DELIMITER ;
+
+
+DELIMITER
+-- Function: A function to count the registration records of an event
+CREATE FUNCTION registration_count(target_event_id VARCHAR(10))
+RETURNS INTEGER
+NOT DETERMINISTIC
+READS SQL DATA
+BEGIN
+    DECLARE reg_count INTEGER;
+    SET reg_count = (SELECT count(*)
+                     FROM registers
+                     WHERE event_id = target_event_id
+                           AND status = 'registered');
+    RETURN reg_count;
+END
+
+
+-- Trigger 8: Update the registration capacity of an event must be enough for the current
+-- number of registration records
+CREATE TRIGGER register_check3
+BEFORE UPDATE ON event
+FOR EACH ROW
+BEGIN
+    IF  NEW.registration_capacity <> OLD.registration_capacity
+        AND NEW.registration_capacity < registration_count(NEW.event_id) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Cannot change event''s registration capacity: New capacity is less than current registrations.';
+    END IF;
+END
+
+
+-- Trigger 9: Update the status of a registration record must satisfy the event's
+-- registration capacity
+CREATE TRIGGER register_check4
+BEFORE UPDATE ON registers
+FOR EACH ROW
+BEGIN
+    IF  OLD.status = 'cancelled' AND NEW.status = 'registered'
+        AND  (SELECT registration_capacity
+              FROM event
+              WHERE event.event_id = NEW.event_id) <= registration_count(NEW.event_id) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Cannot change registration status: Event has reached maximum capacity.';
+    END IF;
+END
+
+
+DELIMITER;
