@@ -106,8 +106,63 @@ BEGIN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'Cannot change registration status: Event has reached maximum capacity.';
     END IF;
-END //registration_count
+END //
 
+-- Trigger 4: Update the seating capacity of a venue
+-- must satisfy the registration capacity of existing events
+
+CREATE TRIGGER capacity_check4
+BEFORE UPDATE ON venue
+FOR EACH ROW
+BEGIN
+    IF NEW.seating_capacity < OLD.seating_capacity
+        AND EXISTS (
+            SELECT 1
+            FROM event
+            WHERE venue_id = OLD.venue_id
+                AND registration_capacity > NEW.seating_capacity
+        ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Cannot reduce seating capacity: An existing event requires more seats.';
+    END IF;
+END //
+
+-- Trigger 5: Insert a new registration record
+-- must satisfy the event's registration capacity
+
+CREATE TRIGGER register_check1
+BEFORE INSERT ON registers
+FOR EACH ROW
+BEGIN
+    IF NEW.status = 'registered'
+        AND registration_count(NEW.event_id) >= (
+            SELECT registration_capacity
+            FROM event
+            WHERE event_id = NEW.event_id
+        ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Cannot register student: Event has reached maximum capacity.';
+    END IF;
+END //
+
+-- Trigger 6: Update the event_id of a registration
+-- must satisfy the new event's registration capacity
+
+CREATE TRIGGER register_check2
+BEFORE UPDATE ON registers
+FOR EACH ROW
+BEGIN
+    IF NEW.event_id <> OLD.event_id
+        AND NEW.status = 'registered'
+        AND registration_count(NEW.event_id) >= (
+            SELECT registration_capacity
+            FROM event
+            WHERE event_id = NEW.event_id
+        ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Cannot transfer registration: Destination event is full.';
+    END IF;
+END //
 
 DELIMITER ;
 
