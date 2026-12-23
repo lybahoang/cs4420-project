@@ -77,40 +77,67 @@ BEGIN
                            AND status = 'registered');
     RETURN reg_count;
 END //
+DELIMITER ;
 
 
--- Trigger 8: Update the registration capacity of an event must be enough for the current
--- number of registration records
-CREATE TRIGGER register_check3
-BEFORE UPDATE ON event
-FOR EACH ROW
-BEGIN
-    IF  NEW.registration_capacity <> OLD.registration_capacity
-        AND NEW.registration_capacity < registration_count(NEW.event_id) THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Cannot change event''s registration capacity: New capacity is less than current registrations.';
-    END IF;
-END //
+-- Trigger 1: Insert a new event - the event's registration capacity must be less
+-- than or equal to the venue's seating capacity:
+DELIMITER //
+create trigger capacity_check1 before insert on event
+for each row
+begin
+	if new.registration_capacity > (
+		select v.seating_capacity
+        from venue v
+        where v.venue_id = new.venue_id
+	) then
+		signal sqlstate '45000'
+			set message_text = 'Event registration_capacity exceeds venue seating_capacity.';
+	end if;
+end //
+DELIMITER ;
 
 
--- Trigger 9: Update the status of a registration record must satisfy the event's
--- registration capacity
-CREATE TRIGGER register_check4
-BEFORE UPDATE ON registers
-FOR EACH ROW
-BEGIN
-    IF  OLD.status = 'cancelled' AND NEW.status = 'registered'
-        AND  (SELECT registration_capacity
-              FROM event
-              WHERE event.event_id = NEW.event_id) <= registration_count(NEW.event_id) THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Cannot change registration status: Event has reached maximum capacity.';
-    END IF;
-END //
+-- Trigger 2: Update an event's registration_capacity must not exceed the venue's seating_capacity.
+DELIMITER //
+create trigger capacity_check2 before update on event
+for each row
+begin
+	if new.registration_capacity <> old.registration_capacity
+		and new.registration_capacity > (
+		select v.seating_capacity
+        from venue v
+        where v.venue_id = new.venue_id
+	) then
+		signal sqlstate '45000'
+			set message_text = 'Event registration_capacity exceeds venue seating_capacity.';
+	end if;
+end //
+DELIMITER ;
+
+
+-- Trigger 3: Update an event's venue - the new venue's seating capacity must be enough
+-- for the event's registration capacity.
+DELIMITER //
+create trigger capacity_check3 before update on event
+for each row
+begin
+	if new.venue_id <> old.venue_id
+		and new.registration_capacity > (
+		select v.seating_capacity
+        from venue v
+        where v.venue_id = new.venue_id
+	) then
+		signal sqlstate '45000'
+			set message_text = 'Event registration_capacity exceeds venue seating_capacity.';
+	end if;
+end //
+DELIMITER ;
+
 
 -- Trigger 4: Update the seating capacity of a venue
 -- must satisfy the registration capacity of existing events
-
+DELIMITER //
 CREATE TRIGGER capacity_check4
 BEFORE UPDATE ON venue
 FOR EACH ROW
@@ -126,10 +153,12 @@ BEGIN
         SET MESSAGE_TEXT = 'Cannot reduce seating capacity: An existing event requires more seats.';
     END IF;
 END //
+DELIMITER ;
+
 
 -- Trigger 5: Insert a new registration record
 -- must satisfy the event's registration capacity
-
+DELIMITER //
 CREATE TRIGGER register_check1
 BEFORE INSERT ON registers
 FOR EACH ROW
@@ -144,10 +173,12 @@ BEGIN
         SET MESSAGE_TEXT = 'Cannot register student: Event has reached maximum capacity.';
     END IF;
 END //
+DELIMITER ;
+
 
 -- Trigger 6: Update the event_id of a registration
 -- must satisfy the new event's registration capacity
-
+DELIMITER //
 CREATE TRIGGER register_check2
 BEFORE UPDATE ON registers
 FOR EACH ROW
@@ -163,7 +194,40 @@ BEGIN
         SET MESSAGE_TEXT = 'Cannot transfer registration: Destination event is full.';
     END IF;
 END //
+DELIMITER ;
 
+
+-- Trigger 7: Update the registration capacity of an event must be enough for the current
+-- number of registration records
+DELIMITER //
+CREATE TRIGGER register_check3
+BEFORE UPDATE ON event
+FOR EACH ROW
+BEGIN
+    IF  NEW.registration_capacity <> OLD.registration_capacity
+        AND NEW.registration_capacity < registration_count(NEW.event_id) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Cannot change event''s registration capacity: New capacity is less than current registrations.';
+    END IF;
+END //
+DELIMITER ;
+
+
+-- Trigger 8: Update the status of a registration record must satisfy the event's
+-- registration capacity
+DELIMITER //
+CREATE TRIGGER register_check4
+BEFORE UPDATE ON registers
+FOR EACH ROW
+BEGIN
+    IF  OLD.status = 'cancelled' AND NEW.status = 'registered'
+        AND  (SELECT registration_capacity
+              FROM event
+              WHERE event.event_id = NEW.event_id) <= registration_count(NEW.event_id) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Cannot change registration status: Event has reached maximum capacity.';
+    END IF;
+END //
 DELIMITER ;
 
 -- List all functions in the current database
