@@ -82,3 +82,19 @@ from	event left outer join registers on (
 group by event.division;
 
 
+-- Q8
+start transaction;
+
+select  *
+from	registers
+where	ID = 2001 and event_id = 'E001';
+
+update	registers
+set		status = 'registered'
+where	ID = 2001 and event_id = 'E001';
+
+select	*
+from	registers
+where	ID = 2001 and event_id = 'E001';
+
+rollback;
