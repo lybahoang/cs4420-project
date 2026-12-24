@@ -2,6 +2,11 @@
 # Running order
 # Team members and responsibilities
 # Design assumptions
+1. One student can register for many (zero or more) events.
+2. One organizer can be associated with many (zero or more) events.
+3. One venue can be associated with many (zero or more) events.
+4. One event can be registered by many (zero or more) students.
+5. One event must be associated with exactly one venue and exactly one organizer.
 # AI Assistance
 1. Claude
     - Use: To generate sample data
