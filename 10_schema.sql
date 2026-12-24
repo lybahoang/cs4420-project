@@ -1,5 +1,5 @@
--- create database interfaculty_competition_registration;
--- use interfaculty_competition_registration;
+create database interfaculty_competition_registration;
+use interfaculty_competition_registration;
 
 -- DDL
 create table organizer (
@@ -58,11 +58,6 @@ create table registers (
 );
 
 
-/*
-    Triggers on: The number of registration records (status: registered) for
-    an event must not exceed the event’s registration capacity.
-*/
-
 DELIMITER //
 -- Function: A function to count the registration records of an event
 CREATE FUNCTION registration_count(target_event_id VARCHAR(10))
@@ -80,58 +75,65 @@ END //
 DELIMITER ;
 
 
+/*
+    Triggers on: The number of registration records (status: registered) for
+    an event must not exceed the event’s registration capacity.
+*/
 -- Trigger 1: Insert a new event - the event's registration capacity must be less
 -- than or equal to the venue's seating capacity:
 DELIMITER //
-create trigger capacity_check1 before insert on event
-for each row
-begin
-	if new.registration_capacity > (
-		select v.seating_capacity
-        from venue v
-        where v.venue_id = new.venue_id
-	) then
-		signal sqlstate '45000'
-			set message_text = 'Event registration_capacity exceeds venue seating_capacity.';
-	end if;
-end //
+CREATE TRIGGER capacity_check1
+BEFORE INSERT ON event
+FOR EACH ROW
+BEGIN
+	IF NEW.registration_capacity > (
+		SELECT v.seating_capacity
+        FROM venue v
+        WHERE v.venue_id = NEW.venue_id
+	) THEN
+		SIGNAL SQLSTATE '45000'
+		SET MESSAGE_TEXT = 'Event registration_capacity exceeds venue seating_capacity.';
+	END IF;
+END //
 DELIMITER ;
 
 
 -- Trigger 2: Update an event's registration_capacity must not exceed the venue's seating_capacity.
 DELIMITER //
-create trigger capacity_check2 before update on event
-for each row
-begin
-	if new.registration_capacity <> old.registration_capacity
-		and new.registration_capacity > (
-		select v.seating_capacity
-        from venue v
-        where v.venue_id = new.venue_id
-	) then
-		signal sqlstate '45000'
-			set message_text = 'Event registration_capacity exceeds venue seating_capacity.';
-	end if;
-end //
+CREATE TRIGGER capacity_check2
+BEFORE UPDATE ON event
+FOR EACH ROW
+BEGIN
+	IF NEW.registration_capacity <> OLD.registration_capacity
+		AND NEW.registration_capacity > (
+			SELECT v.seating_capacity
+			FROM venue v
+			WHERE v.venue_id = NEW.venue_id
+	) THEN
+		SIGNAL SQLSTATE '45000'
+		SET MESSAGE_TEXT = 'Event registration_capacity exceeds venue seating_capacity.';
+	END IF;
+END //
 DELIMITER ;
 
 
 -- Trigger 3: Update an event's venue - the new venue's seating capacity must be enough
 -- for the event's registration capacity.
 DELIMITER //
-create trigger capacity_check3 before update on event
-for each row
-begin
-	if new.venue_id <> old.venue_id
-		and new.registration_capacity > (
-		select v.seating_capacity
-        from venue v
-        where v.venue_id = new.venue_id
-	) then
-		signal sqlstate '45000'
-			set message_text = 'Event registration_capacity exceeds venue seating_capacity.';
-	end if;
-end //
+CREATE TRIGGER capacity_check3
+BEFORE UPDATE ON event
+FOR EACH ROW
+BEGIN
+	IF NEW.venue_id <> OLD.venue_id
+		AND NEW.registration_capacity > (
+			SELECT v.seating_capacity
+			FROM venue v
+			WHERE v.venue_id = NEW.venue_id
+	) THEN
+		SIGNAL SQLSTATE '45000'
+		SET MESSAGE_TEXT = 'Event registration_capacity exceeds venue seating_capacity.';
+	END IF;
+END //
 DELIMITER ;
 
 
@@ -234,4 +236,4 @@ DELIMITER ;
 -- SHOW FUNCTION STATUS WHERE Db = 'interfaculty_competition_registration';
 
 -- List all triggers in the current database
--- SHOW TRIGGERS;
+SHOW TRIGGERS;
