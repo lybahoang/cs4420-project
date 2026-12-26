@@ -17,7 +17,7 @@ Assumptions on mapping cardinalities:
 4. One event can be registered by many (zero or more) students.
 5. One event must be associated with exactly one venue and exactly one organizer.
 
-Assumptions for functional dependencies:
+Assumptions for functional dependencies and normalization:
 1. Each student has a unique identifier and a unique email address.
 2. Each event has a unique identifier.
 3. Each organizer has a unique identifier.
