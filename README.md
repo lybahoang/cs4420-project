@@ -1,12 +1,32 @@
 # MySQL version: 8.0.46
 # Running order
+1. 10_schema.sql: To create the database and relations.
+2. 10_seed.sql: To populate the database with sample data.
+3. 10_queries.sql: To view results on the required queries.
+
 # Team members and responsibilities
+1. Ly Ba Hoang (1695172): Participated in E-R model design, relation schemas, normalization, writing queries, and writing report.
+2. Nguyen Hung
+3. Nguyen Dinh Toan Thang
+
 # Design assumptions
+Assumptions on mapping cardinalities:
 1. One student can register for many (zero or more) events.
 2. One organizer can be associated with many (zero or more) events.
 3. One venue can be associated with many (zero or more) events.
 4. One event can be registered by many (zero or more) students.
 5. One event must be associated with exactly one venue and exactly one organizer.
+
+Assumptions for functional dependencies:
+1. Each student has a unique identifier and a unique email address.
+2. Each event has a unique identifier.
+3. Each organizer has a unique identifier.
+4. Each venue has a unique identifier.
+5. Each student can have only one registration record for an event.
+
+Assumptions on operations:
+1. Two events cannot occupy the same venue during overlapping time periods.
+
 # AI Assistance
 1. Claude
     - Use: To generate sample data
