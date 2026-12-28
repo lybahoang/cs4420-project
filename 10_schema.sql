@@ -5,7 +5,7 @@ use interfaculty_competition_registration;
 create table organizer (
 	organizer_id	varchar(10),
     name			varchar(100) not null,
-    phone_number	varchar(15) not null unique,
+    phone_number	varchar(15) not null,
     primary key (organizer_id)
 );
 
