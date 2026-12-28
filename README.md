@@ -5,7 +5,7 @@
 3. 10_queries.sql: To view results on the required queries.
 
 # Team members and responsibilities
-1. Ly Ba Hoang (1695172): Participated in E-R model design, relation schemas, normalization, writing queries, and writing report.
+1. Ly Ba Hoang (1695172): Participated in designing E-R model, deriving relation schemas, normalization, writing queries, and writing report.
 2. Nguyen Hung
 3. Nguyen Dinh Toan Thang
 
