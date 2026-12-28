@@ -6,7 +6,7 @@
 
 # Team members and responsibilities
 1. Ly Ba Hoang (1695172): Participated in designing E-R model, deriving relation schemas, normalization, writing queries, and writing report.
-2. Nguyen Hung
+2. Nguyen Hung (1695200): Participated in designing E-R model, deriving relation schemas, normalization, writing queries, and writing report.
 3. Nguyen Dinh Toan Thang
 
 # Design assumptions
