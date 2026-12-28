@@ -90,7 +90,7 @@ from	registers
 where	ID = 2001 and event_id = 'E001';
 
 update	registers
-set		status = 'registered'
+set		status = 'cancelled'
 where	ID = 2001 and event_id = 'E001';
 
 select	*
