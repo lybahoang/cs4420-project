@@ -236,4 +236,4 @@ DELIMITER ;
 -- SHOW FUNCTION STATUS WHERE Db = 'interfaculty_competition_registration';
 
 -- List all triggers in the current database
-SHOW TRIGGERS;
+-- SHOW TRIGGERS;
