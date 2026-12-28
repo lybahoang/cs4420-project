@@ -50,7 +50,7 @@ with	event_organized_by_O001(event_id) as
 			(select	event_id
             from	event
             where	organizer_id = 'O001')
-select 	student.*
+select 	distinct student.*
 from	student, registers, event_organized_by_O001 as e
 where	student.ID = registers.ID
 		and e.event_id = registers.event_id
