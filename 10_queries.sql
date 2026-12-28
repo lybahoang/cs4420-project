@@ -16,7 +16,7 @@ order by start_time asc;
 select 	student.ID, name, dept_name, count(event_id) as registration_count
 from	student left outer join registers on (
 			student.ID = registers.ID
-            and registers.status <> 'cancelled'	-- FIX
+            and registers.status <> 'cancelled'
         )
 group by student.ID, name, dept_name;
 
@@ -29,7 +29,7 @@ where	not exists (
 			select	*
             from 	registers
             where	event.event_id = registers.event_id
-					and registers.status <> 'cancelled' -- FIX
+					and registers.status <> 'cancelled'
         );
 
 
@@ -38,7 +38,7 @@ where	not exists (
 -- of non-cancelled (registered) registrations.
 select 	event_id, title, division, count(ID) as registration_count
 from	event join registers using (event_id)
-where	registers.status <> 'registered' -- FIX
+where	registers.status <> 'cancelled'
 group by event_id, title, division
 having	count(ID) > 3;
 
@@ -62,7 +62,7 @@ with student_registration_count as
 		(select student.ID, name, dept_name, count(event_id) as registration_count
 		from	student left outer join registers on (
 					student.ID = registers.ID
-					and registers.status <> 'cancelled' -- FIX
+					and registers.status <> 'cancelled'
 				)
 		group by student.ID, name, dept_name)
 select	s.*, (select avg(registration_count)
@@ -77,7 +77,7 @@ where	registration_count > (
 select	event.division, count(distinct registers.ID) as student_count
 from	event left outer join registers on (
 			event.event_id = registers.event_id
-            and registers.status <> 'cancelled'		-- FIX
+            and registers.status <> 'cancelled'
         )
 group by event.division;
 
